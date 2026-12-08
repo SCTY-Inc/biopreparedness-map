@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Special Pathogens Biopreparedness Map</title>
+    <link rel="preconnect" href="https://a.basemaps.cartocdn.com" />
+    <link rel="preconnect" href="https://b.basemaps.cartocdn.com" />
+    <link rel="preconnect" href="https://c.basemaps.cartocdn.com" />
+    <link rel="preconnect" href="https://d.basemaps.cartocdn.com" />
     <link rel="icon" href="assets/logos/hhs_logo.png" type="image/png" />
 
     <!-- Leaflet CSS -->
@@ -16,7 +20,7 @@
 
     <!-- Compiled utility CSS and custom CSS -->
     <link rel="stylesheet" href="css/tailwind.css?v=20260712-1" />
-    <link rel="stylesheet" href="css/site.css?v=20260712-1" />
+    <link rel="stylesheet" href="css/site.css?v=20261208-1" />
   </head>
 
   <body>
@@ -90,7 +94,7 @@
                 class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 lg:p-5 space-y-4"
               >
                 <div class="flex items-center justify-between gap-3">
-                  <h4 class="text-xl font-bold text-[#003976]">Filters</h4>
+                  <h2 class="text-xl font-bold text-[#003976]">Filters</h2>
                   <button
                     id="filter-toggle"
                     type="button"
@@ -145,7 +149,7 @@
 
                 <!-- Definitions -->
                 <div class="space-y-3 pt-4 border-t border-slate-200">
-                  <h5 class="text-base font-semibold text-[#003976]">Definitions</h5>
+                  <h3 class="text-base font-semibold text-[#003976]">Definitions</h3>
                   <div class="space-y-2 text-sm text-slate-600">
                     <p>
                       <span class="font-bold text-slate-800">Continued transmission:</span> Ongoing
@@ -234,7 +238,7 @@
                   <!-- Floating Legend -->
                   <div class="map-overlay bottom-right">
                     <div class="map-overlay-card">
-                      <h6 class="legend-title">Outbreak Status</h6>
+                      <h3 class="legend-title">Outbreak Status</h3>
                       <div class="legend-items">
                         <div id="legend-continued" class="legend-item">
                           <span class="legend-dot continued"></span>
@@ -255,9 +259,9 @@
 
                 <!-- Partner Logos -->
                 <div class="partner-section">
-                  <h4 class="text-center text-[#F28B46] text-lg font-semibold mb-6">
+                  <h2 class="text-center text-[#F28B46] text-lg font-semibold mb-6">
                     Enhancing biopreparedness one outbreak at a time
-                  </h4>
+                  </h2>
                   <div class="partner-logos-grid">
                     <img
                       loading="lazy"
@@ -346,7 +350,7 @@
               <!-- Resources Tab Content -->
               <div id="resources-content" class="content-panel" role="tabpanel" aria-labelledby="content-resources-tab">
                 <section class="resources-section">
-                  <h4>NYC Health + Hospitals Special Pathogens Clinician Fact Sheets</h4>
+                  <h2>NYC Health + Hospitals Special Pathogens Clinician Fact Sheets</h2>
                   <div class="space-y-4">
                     <label
                       for="resource-select"

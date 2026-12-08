@@ -70,7 +70,7 @@ h4 {
   border-radius: 6px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #64748b;
+  color: #475569;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -416,7 +416,7 @@ h4 {
   padding: 24px;
 }
 
-.resources-section h4 {
+.resources-section h2 {
   font-size: 1.1rem;
   color: var(--primary-blue);
   margin-bottom: 12px;
