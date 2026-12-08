@@ -60,7 +60,7 @@ Rules:
 - Omit case counts; they become stale.
 - Use `Multiple regions` unless the source names a narrower location.
 - Use an HTTPS reference.
-- Set the same current `lastUpdated` date on every entry.
+- Set the same current `lastUpdated` date on every entry for full outbreak-list refreshes; for small corrective edits, preserve the existing dataset-wide date unless the requester specifies a new global update date.
 
 Non-obvious source mappings:
 
@@ -93,7 +93,7 @@ Non-obvious source mappings:
 - Browser and CLI validation must stay equivalent.
 - Treat `css/tailwind.css` as generated output. Edit `css/tailwind.input.css`, site styles, or utility classes, then rebuild it.
 - Keep `.claude/` ignored; its local symlink breaks Cloudflare Pages builds if committed.
-- `js/data.js` `map.tileUrl` must carry a CARTO API key (`?key=...`), required since 23 Sep 2026; an unkeyed URL renders an "API KEY REQUIRED" watermark instead of the basemap. The key is referer-restricted to `biopreparednessmap.org`. When editing the tile URL, bump the `?v=` on the `data.js` import in `js/app.js` and the `js/app.js?v=` tag in `index.html` so cached browsers pick up the change.
+- `js/data.js` `map.tileUrl` must carry a CARTO API key (`?key=...`), required since 23 Sep 2026; an unkeyed URL renders an "API KEY REQUIRED" watermark instead of the basemap. The key is referer-restricted to `biopreparednessmap.org`. Keep `Referrer-Policy: strict-origin-when-cross-origin` in `_headers` (never `no-referrer`). When editing `js/data.js` or `js/geo.js`, bump the `?v=` query strings in `js/data.js`, `js/app.js`, and `index.html` so cached browsers pick up the change.
 
 ## Verification
 

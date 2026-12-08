@@ -119,21 +119,17 @@ function normalizeText(value) {
   return String(value || '').trim().toLowerCase();
 }
 
+const COUNTRY_CANONICAL_INDEX = new Map();
+for (const [canonical, variants] of Object.entries(COUNTRY_NAME_MAP)) {
+  COUNTRY_CANONICAL_INDEX.set(normalizeText(canonical), canonical);
+  for (const variant of variants) {
+    COUNTRY_CANONICAL_INDEX.set(normalizeText(variant), canonical);
+  }
+}
+
 export function canonicalizeCountryName(countryName) {
   if (!countryName) return countryName;
-
-  const normalized = normalizeText(countryName);
-  for (const [canonical, variants] of Object.entries(COUNTRY_NAME_MAP)) {
-    if (normalizeText(canonical) === normalized) {
-      return canonical;
-    }
-
-    if (variants.some((variant) => normalizeText(variant) === normalized)) {
-      return canonical;
-    }
-  }
-
-  return countryName;
+  return COUNTRY_CANONICAL_INDEX.get(normalizeText(countryName)) || countryName;
 }
 
 export function getCountryAliases(countryName) {
@@ -157,8 +153,7 @@ export function countriesMatch(leftCountry, rightCountry) {
     return false;
   }
 
-  const rightNormalized = normalizeText(rightCountry);
-  return getCountryAliases(leftCountry).some((alias) => normalizeText(alias) === rightNormalized);
+  return normalizeText(canonicalizeCountryName(leftCountry)) === normalizeText(canonicalizeCountryName(rightCountry));
 }
 
 export function findMatchingCountryName(geoName, candidateCountries) {

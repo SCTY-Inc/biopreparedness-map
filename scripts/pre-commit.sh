@@ -20,12 +20,12 @@ if [ -n "$SYMLINKS" ]; then
   FAIL=1
 fi
 
-# ── 2. Run validate.js if data.json is staged ────────────────────────────────
-if git diff --cached --name-only | grep -q "^data\.json$"; then
-  echo "🔍 data.json changed — running validate.js..."
-  if ! node "$REPO_ROOT/validate.js"; then
+# ── 2. Run validate.js / tests if data or code is staged ─────────────────────
+if git diff --cached --name-only | grep -qE "^(data\.json|index\.html|js/|tests/)"; then
+  echo "🔍 Running validate.js and unit tests..."
+  if ! (cd "$REPO_ROOT" && npm run validate && npm test); then
     echo ""
-    echo "❌ Pre-commit: validate.js failed. Fix errors above before committing."
+    echo "❌ Pre-commit: validation or tests failed. Fix errors above before committing."
     FAIL=1
   fi
 fi
