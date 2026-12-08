@@ -3,7 +3,6 @@ import {
   getFilterStatusMessage,
   getGeoCountryName,
   getLatestUpdateDate,
-  getLegendVisibility,
   getSafeReferenceUrl,
   getStatusColor,
   getStatusInfo,
@@ -11,15 +10,27 @@ import {
   getVisibleItems,
   groupItemsByDisease,
   validateEntries,
-} from './data.js?v=20261208-1';
-import { findMatchingCountryName, getPointGeometryOverride, usesPointGeometry } from './geo.js?v=20261208-1';
+} from './data.js?v=20261208-2';
+import {
+  canonicalizeCountryName,
+  getPointGeometryOverride,
+  usesPointGeometry,
+} from './geo.js?v=20261208-2';
 
 const MAP_RESIZE_DELAY_MS = 100;
+const BASE_COUNTRY_STYLE = {
+  fillColor: '#EDEFEF',
+  fillOpacity: 0.9,
+  color: '#8F9797',
+  weight: 0.75,
+  opacity: 1,
+};
 
 const state = {
   map: null,
   baseCountriesLayerGroup: null,
-  countriesLayerGroup: null,
+  pointMarkersLayerGroup: null,
+  baseCountryLayersByCanonical: new Map(),
   allData: [],
   geoData: null,
   dataLoadErrors: [],
@@ -133,6 +144,10 @@ function initDom() {
 }
 
 function initializeMap() {
+  if (typeof L === 'undefined') {
+    throw new Error('Map library failed to load. Please refresh the page.');
+  }
+
   const mapConfig = state.config.map;
 
   state.map = L.map('map', {
@@ -150,7 +165,7 @@ function initializeMap() {
 
   state.map.getContainer().style.backgroundColor = '#DCE9F0';
   state.baseCountriesLayerGroup = L.layerGroup().addTo(state.map);
-  state.countriesLayerGroup = L.layerGroup().addTo(state.map);
+  state.pointMarkersLayerGroup = L.layerGroup().addTo(state.map);
 }
 
 function renderBaseCountries() {
@@ -159,13 +174,22 @@ function renderBaseCountries() {
   }
 
   state.baseCountriesLayerGroup.clearLayers();
+  state.baseCountryLayersByCanonical.clear();
+
   L.geoJSON(state.geoData, {
-    style: () => ({
-      fillColor: '#EDEFEF',
-      fillOpacity: 0.9,
-      color: '#8F9797',
-      weight: 0.75,
-    }),
+    style: () => BASE_COUNTRY_STYLE,
+    onEachFeature: (feature, layer) => {
+      const geoName = getGeoCountryName(feature);
+      if (!geoName) {
+        return;
+      }
+
+      const canonical = canonicalizeCountryName(geoName);
+      if (!state.baseCountryLayersByCanonical.has(canonical)) {
+        state.baseCountryLayersByCanonical.set(canonical, []);
+      }
+      state.baseCountryLayersByCanonical.get(canonical).push(layer);
+    },
   }).addTo(state.baseCountriesLayerGroup);
 }
 
@@ -173,7 +197,7 @@ async function loadData() {
   state.dataLoadErrors = [];
 
   try {
-    const response = await fetch(state.config.dataUrl);
+    const response = await fetch(state.config.dataUrl, { cache: 'no-cache' });
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -467,7 +491,9 @@ function populateSelect(selectEl, allLabel, values) {
   }
 
   const currentValue = selectEl.value;
-  const uniqueValues = Array.from(new Set(values.filter(Boolean))).sort();
+  const uniqueValues = Array.from(new Set(values.filter(Boolean))).sort((left, right) =>
+    left.localeCompare(right)
+  );
 
   selectEl.innerHTML = '';
   selectEl.appendChild(new Option(allLabel, 'all'));
@@ -487,18 +513,18 @@ function updateDataUpdateDate() {
   dom.dataUpdateDate.textContent = getLatestUpdateDate(state.allData) || 'Unknown';
 }
 
-function updateDiseaseCount() {
+function updateDiseaseCount(visibleItems = getRenderableItems()) {
   if (!dom.diseaseCount) {
     return;
   }
 
   const activeDiseases = Array.from(
     new Set(
-      getRenderableItems()
+      visibleItems
         .filter((item) => getStatusInfo(state.config, item.transmissionStatus).isContinued)
         .map((item) => item.disease)
     )
-  ).sort();
+  ).sort((left, right) => left.localeCompare(right));
 
   dom.diseaseCount.textContent = activeDiseases.length;
 
@@ -511,7 +537,7 @@ function formatActiveDiseaseLabel(disease) {
   return disease.startsWith('Avian Influenza, ') ? disease.replace('Avian Influenza, ', '') : disease;
 }
 
-function updateFilterSummary() {
+function updateFilterSummary(visibleItems = getRenderableItems()) {
   if (dom.activeFilters) {
     const chips = [];
     if (state.filters.country !== 'all') {
@@ -534,16 +560,22 @@ function updateFilterSummary() {
   }
 
   if (dom.filterStatus) {
-    const message = getFilterStatusMessage(state.config, getRenderableItems(), state.filters);
+    const message = getFilterStatusMessage(state.config, visibleItems, state.filters);
     dom.filterStatus.textContent = message;
     dom.filterStatus.classList.toggle('hidden', !message);
   }
 }
 
-function updateLegendVisibility() {
+function updateLegendVisibility(visibleItems = getRenderableItems()) {
   const visibility = hasBlockingIssues()
     ? { continued: false, noTransmission: false, endemic: false }
-    : getLegendVisibility(state.config, state.allData, state.filters);
+    : {
+        continued: visibleItems.some((item) => getStatusInfo(state.config, item.transmissionStatus).isContinued),
+        noTransmission: visibleItems.some(
+          (item) => getStatusInfo(state.config, item.transmissionStatus).isNoTransmission
+        ),
+        endemic: visibleItems.some((item) => getStatusInfo(state.config, item.transmissionStatus).isEndemic),
+      };
 
   if (dom.legendContinued) {
     dom.legendContinued.style.display = visibility.continued ? 'flex' : 'none';
@@ -575,10 +607,11 @@ function updateIssueBanner() {
 }
 
 function applyFilters() {
-  updateFilterSummary();
-  updateLegendVisibility();
-  updateMapCountries();
-  updateDiseaseCount();
+  const visibleItems = getRenderableItems();
+  updateFilterSummary(visibleItems);
+  updateLegendVisibility(visibleItems);
+  updateMapCountries(visibleItems);
+  updateDiseaseCount(visibleItems);
 }
 
 function switchNavTab(tabName) {
@@ -618,7 +651,7 @@ function switchContentTab(contentName) {
 
 function renderPointGeometryItems(items) {
   const grouped = new Map();
-  let selectedMarker = null;
+  const selectedMarkers = [];
 
   items.forEach((item) => {
     const override = getPointGeometryOverride(item);
@@ -645,6 +678,7 @@ function renderPointGeometryItems(items) {
         : highest;
     }, null);
 
+    const priority = getStatusPriority(state.config, primaryItem.transmissionStatus);
     const marker = L.circleMarker(override.coordinates, {
       radius: 8,
       fillColor: getStatusColor(state.config, primaryItem.transmissionStatus),
@@ -653,25 +687,30 @@ function renderPointGeometryItems(items) {
       opacity: 1,
       fillOpacity: 0.85,
     })
-      .addTo(state.countriesLayerGroup)
+      .addTo(state.pointMarkersLayerGroup)
       .bindPopup(createCountryPopup(groupItems, override.label || groupItems[0].country));
 
     if (state.filters.country !== 'all' && groupItems.some((item) => item.country === state.filters.country)) {
-      selectedMarker = marker;
+      selectedMarkers.push({ marker, priority });
     }
   });
 
-  return selectedMarker;
+  return selectedMarkers;
 }
 
-function updateMapCountries() {
-  if (!state.countriesLayerGroup) {
+function updateMapCountries(visibleItems = getRenderableItems()) {
+  if (!state.pointMarkersLayerGroup) {
     return;
   }
 
-  state.countriesLayerGroup.clearLayers();
+  state.pointMarkersLayerGroup.clearLayers();
+  state.baseCountryLayersByCanonical.forEach((layers) => {
+    layers.forEach((layer) => {
+      layer.setStyle(BASE_COUNTRY_STYLE);
+      layer.unbindPopup();
+    });
+  });
 
-  const visibleItems = getRenderableItems();
   if (!visibleItems.length || !state.geoData) {
     return;
   }
@@ -706,57 +745,68 @@ function updateMapCountries() {
     }
   });
 
-  const dataCountries = Array.from(countryItems.keys());
-  const matchedCountries = new Set();
-  let selectedLayer = null;
+  const unmatchedCountries = [];
+  const selectedPolygonLayers = [];
+  let selectedPolygonPriority = 0;
 
-  if (polygonItems.length > 0) {
-    L.geoJSON(state.geoData, {
-      filter: (feature) => Boolean(findMatchingCountryName(getGeoCountryName(feature), dataCountries)),
-      style: (feature) => {
-        const mappedCountry = findMatchingCountryName(getGeoCountryName(feature), dataCountries);
-        const status = mappedCountry ? countryStatuses.get(mappedCountry)?.status : null;
+  countryItems.forEach((items, country) => {
+    const canonical = canonicalizeCountryName(country);
+    const layers = state.baseCountryLayersByCanonical.get(canonical);
+    if (!layers?.length) {
+      unmatchedCountries.push(country);
+      return;
+    }
 
-        return status
-          ? {
-              fillColor: getStatusColor(state.config, status),
-              fillOpacity: 0.7,
-              color: '#333',
-              weight: 1,
-              opacity: 0.8,
-            }
-          : {};
-      },
-      onEachFeature: (feature, layer) => {
-        const mappedCountry = findMatchingCountryName(getGeoCountryName(feature), dataCountries);
-        if (!mappedCountry) {
-          return;
-        }
+    const { status, priority } = countryStatuses.get(country);
+    const popupHtml = createCountryPopup(items, country);
+    const style = {
+      fillColor: getStatusColor(state.config, status),
+      fillOpacity: 0.7,
+      color: '#333',
+      weight: 1,
+      opacity: 0.8,
+    };
 
-        matchedCountries.add(mappedCountry);
-        layer.bindPopup(createCountryPopup(countryItems.get(mappedCountry) || [], mappedCountry));
-        if (mappedCountry === state.filters.country) {
-          selectedLayer = layer;
-        }
-      },
-    }).addTo(state.countriesLayerGroup);
-  }
+    layers.forEach((layer) => {
+      layer.setStyle(style);
+      layer.bindPopup(popupHtml);
+      layer.bringToFront();
+      if (country === state.filters.country) {
+        selectedPolygonLayers.push(layer);
+        selectedPolygonPriority = Math.max(selectedPolygonPriority, priority);
+      }
+    });
+  });
 
-  const selectedMarker = renderPointGeometryItems(pointGeometryItems);
+  const selectedMarkers = renderPointGeometryItems(pointGeometryItems);
 
   if (state.filters.country !== 'all') {
-    if (selectedLayer?.getBounds) {
-      state.map.fitBounds(selectedLayer.getBounds(), { padding: [24, 24], maxZoom: 6 });
-      selectedLayer.openPopup();
-      state.focusedCountry = state.filters.country;
-    } else if (selectedMarker) {
-      state.map.setView(selectedMarker.getLatLng(), 6);
-      selectedMarker.openPopup();
+    const allSelectedLayers = [
+      ...selectedPolygonLayers,
+      ...selectedMarkers.map(({ marker }) => marker),
+    ];
+
+    if (allSelectedLayers.length > 0) {
+      if (selectedPolygonLayers.length > 0 || selectedMarkers.length > 1) {
+        const bounds = L.featureGroup(allSelectedLayers).getBounds();
+        if (bounds.isValid()) {
+          state.map.fitBounds(bounds, { padding: [24, 24], maxZoom: 6 });
+        }
+      } else {
+        state.map.setView(selectedMarkers[0].marker.getLatLng(), 6);
+      }
+
+      const topMarker = [...selectedMarkers].sort((a, b) => b.priority - a.priority)[0];
+      if (topMarker && (!selectedPolygonLayers.length || topMarker.priority > selectedPolygonPriority)) {
+        topMarker.marker.openPopup();
+      } else if (selectedPolygonLayers.length > 0) {
+        selectedPolygonLayers[0].openPopup();
+      }
+
       state.focusedCountry = state.filters.country;
     }
   }
 
-  const unmatchedCountries = dataCountries.filter((country) => !matchedCountries.has(country));
   if (unmatchedCountries.length > 0) {
     console.warn('Countries in data not matched to GeoJSON:', unmatchedCountries);
   }
@@ -835,17 +885,24 @@ function escapeHtml(value) {
 async function initApp() {
   initDom();
   applyConfigToUI();
-  initializeMap();
   setupEventListeners();
   setLoading(true);
 
-  await Promise.all([loadData(), loadCountryBoundaries()]);
+  try {
+    initializeMap();
+    await Promise.all([loadData(), loadCountryBoundaries()]);
 
-  renderBaseCountries();
-  refreshValidation();
-  populateFilters();
-  applyFilters();
-  setLoading(false);
+    renderBaseCountries();
+    refreshValidation();
+    populateFilters();
+    applyFilters();
+  } catch (error) {
+    console.error('Error initializing map:', error);
+    state.mapErrors = [`Could not initialize map: ${error.message}`];
+    updateIssueBanner();
+  } finally {
+    setLoading(false);
+  }
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

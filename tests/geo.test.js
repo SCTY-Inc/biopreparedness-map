@@ -17,6 +17,8 @@ test('matches canonical and variant country names symmetrically', () => {
   assert.equal(countriesMatch('Türkiye', 'Turkey'), true);
   assert.equal(countriesMatch('Turkey', 'Türkiye'), true);
   assert.equal(countriesMatch('North Macedonia', 'Macedonia'), true);
+  assert.equal(countriesMatch('DR Congo', 'Congo, Democratic Republic of'), true);
+  assert.equal(countriesMatch('uganda', 'Uganda'), true);
 });
 
 test('requires point geometry for exempt countries and regional endemic entries', () => {
