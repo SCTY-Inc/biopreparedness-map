@@ -175,10 +175,10 @@
       "disease": "MERS",
       "location": "Multiple regions",
       "country": "Saudi Arabia",
-      "transmissionStatus": "Endemic",
+      "transmissionStatus": "Continued Transmission",
       "lastUpdated": "2026-07-13",
-      "notes": "Endemic region",
-      "reference": "https://www.emro.who.int/health-topics/mers-cov/mers-cov.html"
+      "notes": "Endemic with active transmission",
+      "reference": "https://www.ecdc.europa.eu/en/public-health-events/2012-eip-00049/2026-10-19"
     },
     {
       "disease": "MERS",
@@ -443,12 +443,12 @@
     },
     {
       "disease": "Chapare Virus",
-      "location": "Chapare region",
+      "location": "La Paz Department",
       "country": "Bolivia",
-      "transmissionStatus": "Endemic",
+      "transmissionStatus": "Continued Transmission",
       "lastUpdated": "2026-07-13",
-      "notes": "Endemic region",
-      "reference": "https://www.who.int/emergencies/disease-outbreak-news/item/2025-DON553"
+      "notes": "Active outbreak",
+      "reference": "https://beaconbio.org/en/report/?search=chapare&reportid=8efeef9e-add6-47e2-9d3c-ba6544c941b5&filtersOpen=false"
     },
     {
       "disease": "Sabia Virus",
@@ -1133,24 +1133,6 @@
       "lastUpdated": "2026-07-13",
       "notes": "Endemic region",
       "reference": "https://beaconbio.org/en/event/?eventid=332198d8-8c87-4f05-86a6-4503d1df4185&page=2"
-    },
-    {
-      "disease": "Bundibugyo Virus",
-      "location": "Nairobi",
-      "country": "Kenya",
-      "transmissionStatus": "Continued Transmission",
-      "lastUpdated": "2026-07-13",
-      "notes": "9 confirmed cases and 2 deaths",
-      "reference": "https://afro.who.int/countries/kenya/news/kenya-confirms-first-imported-bundibugyo-virus-disease-case-who-supports-control-efforts"
-    },
-    {
-      "disease": "Bundibugyo Virus",
-      "location": "Multiple regions",
-      "country": "Nigeria",
-      "transmissionStatus": "No Continued Transmission",
-      "lastUpdated": "2026-07-13",
-      "notes": "Imported case; first case reported October 20, 2026; 21-day surveillance window; Level 2 VHF PPE",
-      "reference": "https://beaconbio.org/en/event?eventid=1a9a0ef4-262f-45a1-9018-aa8f99d93a7c"
     }
   ]
 }

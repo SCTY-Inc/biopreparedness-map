@@ -75,9 +75,9 @@ export const POINT_GEOMETRY_OVERRIDES = [
     id: 'regional-bolivia-chapare',
     country: 'Bolivia',
     disease: 'Chapare Virus',
-    location: 'Chapare region',
-    coordinates: [-16.9, -65.4],
-    label: 'Bolivia - Chapare region',
+    location: 'La Paz Department',
+    coordinates: [-15.5, -67.9],
+    label: 'Bolivia - La Paz Department',
   },
   {
     id: 'regional-brazil-sabia',

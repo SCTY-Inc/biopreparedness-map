@@ -11,8 +11,8 @@ import {
   getVisibleItems,
   groupItemsByDisease,
   validateEntries,
-} from './data.js?v=20260929-1';
-import { findMatchingCountryName, getPointGeometryOverride, usesPointGeometry } from './geo.js';
+} from './data.js?v=20261208-1';
+import { findMatchingCountryName, getPointGeometryOverride, usesPointGeometry } from './geo.js?v=20261208-1';
 
 const MAP_RESIZE_DELAY_MS = 100;
 
