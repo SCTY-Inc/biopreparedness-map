@@ -28,6 +28,8 @@ test('security and cache headers preserve CARTO referer and revalidate data.json
   const headers = await readFile(new URL('../_headers', import.meta.url), 'utf8');
   assert.match(headers, /Referrer-Policy:\s*strict-origin-when-cross-origin/);
   assert.match(headers, /\/data\.json[\s\S]*Cache-Control:\s*no-cache/);
+  await access(new URL('../robots.txt', import.meta.url));
+  await access(new URL('../sitemap.xml', import.meta.url));
 });
 
 test('inject-carto-key fails loud in Cloudflare Pages builds when key is missing', () => {
