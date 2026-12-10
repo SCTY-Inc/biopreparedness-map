@@ -4,7 +4,7 @@ import {
   countriesMatch,
   getPointGeometryOverride,
   requiresPointGeometry,
-} from './geo.js?v=20261208-2';
+} from './geo.js?v=20261210-1';
 
 export const DEFAULT_CONFIG = {
   siteTitle: 'Special Pathogens Biopreparedness Map',

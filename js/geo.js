@@ -111,6 +111,14 @@ export const POINT_GEOMETRY_OVERRIDES = [
     coordinates: [14.5, 75.9],
     label: 'India - Karnataka State',
   },
+  {
+    id: 'regional-india-nipah',
+    country: 'India',
+    disease: 'Nipah Virus',
+    location: 'Telangana State',
+    coordinates: [18.8, 78.9],
+    label: 'India - Telangana State',
+  },
 ];
 
 const GENERIC_LOCATIONS = new Set(['multiple regions', 'multiple states']);

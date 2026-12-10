@@ -92,12 +92,12 @@
     },
     {
       "disease": "Nipah Virus",
-      "location": "Multiple regions",
+      "location": "Telangana State",
       "country": "India",
-      "transmissionStatus": "Endemic",
+      "transmissionStatus": "Continued Transmission",
       "lastUpdated": "2026-07-13",
-      "notes": "Endemic region",
-      "reference": "https://www.who.int/news-room/fact-sheets/detail/nipah-virus"
+      "notes": "Active outbreak",
+      "reference": "https://beaconbio.org/en/report/?reportid=95488352-e579-4c68-beec-a8823a7f3c9b&y=&eventid=75e28dfa-b236-4631-8f19-d63f1565847d"
     },
     {
       "disease": "Crimean-Congo Hemorrhagic Fever",

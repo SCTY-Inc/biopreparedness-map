@@ -10,12 +10,12 @@ import {
   getVisibleItems,
   groupItemsByDisease,
   validateEntries,
-} from './data.js?v=20261208-2';
+} from './data.js?v=20261210-1';
 import {
   canonicalizeCountryName,
   getPointGeometryOverride,
   usesPointGeometry,
-} from './geo.js?v=20261208-2';
+} from './geo.js?v=20261210-1';
 
 const MAP_RESIZE_DELAY_MS = 100;
 const BASE_COUNTRY_STYLE = {
